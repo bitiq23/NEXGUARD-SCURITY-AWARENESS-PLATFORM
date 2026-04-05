@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexGuard — AI Security Ecosystem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --neon-cyan: #00f5ff;
+    --neon-green: #39ff14;
+    --neon-red: #ff3131;
+    --neon-yellow: #ffea00;
+    --neon-purple: #bf5fff;
+    --bg-dark: #050810;
+    --bg-card: #0a0f1e;
+    --bg-card2: #0d1428;
+    --border-glow: rgba(0,245,255,0.3);
+    --text-dim: #5a7a8a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-dark);
+    color: #c8d8e0;
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scan line effect */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.05) 2px,
+      rgba(0,0,0,0.05) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .content { position: relative; z-index: 1; }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(180deg, rgba(0,245,255,0.08) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border-glow);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 900;
+    font-size: 1.8rem;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px rgba(0,245,255,0.3);
+    letter-spacing: 3px;
+  }
+
+  .logo span { color: #fff; }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--neon-green);
+    box-shadow: 0 0 8px var(--neon-green);
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .score-badge {
+    background: linear-gradient(135deg, rgba(0,245,255,0.1), rgba(0,245,255,0.05));
+    border: 1px solid var(--neon-cyan);
+    border-radius: 4px;
+    padding: 0.3rem 0.8rem;
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--neon-cyan);
+    font-size: 0.85rem;
+    box-shadow: 0 0 10px rgba(0,245,255,0.2);
+  }
+
+  /* ── News Ticker ── */
+  .ticker-wrap {
+    background: rgba(255,49,49,0.08);
+    border-top: 1px solid rgba(255,49,49,0.3);
+    border-bottom: 1px solid rgba(255,49,49,0.3);
+    overflow: hidden;
+    padding: 0.4rem 0;
+  }
+
+  .ticker-label {
+    background: var(--neon-red);
+    color: #000;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    padding: 0.2rem 0.6rem;
+    position: absolute;
+    z-index: 10;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .ticker-content {
+    display: flex;
+    white-space: nowrap;
+    animation: ticker-scroll 60s linear infinite;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    color: #ff8080;
+    padding-left: 120px;
+  }
+
+  .ticker-content span { margin-right: 4rem; }
+
+  @keyframes ticker-scroll {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+  }
+
+  /* ── Nav Tabs ── */
+  .nav-tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 1.5rem 2rem 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-tab {
+    background: transparent;
+    border: 1px solid rgba(0,245,255,0.15);
+    border-bottom: none;
+    color: var(--text-dim);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    padding: 0.5rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    border-radius: 4px 4px 0 0;
+    text-transform: uppercase;
+  }
+
+  .nav-tab:hover { color: var(--neon-cyan); border-color: rgba(0,245,255,0.4); }
+
+  .nav-tab.active {
+    background: var(--bg-card);
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    text-shadow: 0 0 8px rgba(0,245,255,0.5);
+    box-shadow: 0 0 12px rgba(0,245,255,0.15);
+  }
+
+  /* ── Cards / Panels ── */
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    border-radius: 0 8px 8px 8px;
+    margin: 0 2rem 2rem;
+    padding: 2rem;
+    box-shadow: 0 0 30px rgba(0,245,255,0.05), inset 0 1px 0 rgba(0,245,255,0.1);
+    display: none;
+  }
+
+  .panel.active { display: block; }
+
+  .panel-title {
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--neon-cyan);
+    margin-bottom: 0.4rem;
+    text-shadow: 0 0 12px rgba(0,245,255,0.4);
+    letter-spacing: 1px;
+  }
+
+  .panel-desc {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  /* ── Inputs ── */
+  .nx-input {
+    background: rgba(0,245,255,0.04);
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 4px;
+    color: #c8d8e0;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    padding: 0.6rem 0.9rem;
+    width: 100%;
+    transition: all 0.2s;
+    outline: none;
+  }
+
+  .nx-input:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 15px rgba(0,245,255,0.15);
+    background: rgba(0,245,255,0.07);
+  }
+
+  .nx-input::placeholder { color: var(--text-dim); }
+
+  select.nx-input option { background: #0a0f1e; }
+
+  /* ── Buttons ── */
+  .nx-btn {
+    background: linear-gradient(135deg, rgba(0,245,255,0.15), rgba(0,245,255,0.05));
+    border: 1px solid var(--neon-cyan);
+    border-radius: 4px;
+    color: var(--neon-cyan);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    padding: 0.6rem 1.5rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .nx-btn:hover {
+    background: rgba(0,245,255,0.25);
+    box-shadow: 0 0 20px rgba(0,245,255,0.3);
+    text-shadow: 0 0 8px var(--neon-cyan);
+  }
+
+  .nx-btn:active { transform: scale(0.98); }
+
+  .nx-btn-danger {
+    border-color: var(--neon-red);
+    color: var(--neon-red);
+    background: rgba(255,49,49,0.08);
+  }
+
+  .nx-btn-danger:hover {
+    background: rgba(255,49,49,0.2);
+    box-shadow: 0 0 20px rgba(255,49,49,0.3);
+  }
+
+  /* ── Labels ── */
+  .nx-label {
+    display: block;
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 0.4rem;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* ── Result boxes ── */
+  .result-box {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(0,245,255,0.15);
+    border-radius: 6px;
+    padding: 1.2rem;
+    margin-top: 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .verdict-safe { color: var(--neon-green); text-shadow: 0 0 8px var(--neon-green); }
+  .verdict-warning { color: var(--neon-yellow); text-shadow: 0 0 8px var(--neon-yellow); }
+  .verdict-danger { color: var(--neon-red); text-shadow: 0 0 8px var(--neon-red); }
+
+  .verdict-badge {
+    display: inline-block;
+    padding: 0.2rem 0.8rem;
+    border-radius: 3px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 0.5rem;
+  }
+
+  .badge-safe { background: rgba(57,255,20,0.1); border: 1px solid var(--neon-green); color: var(--neon-green); }
+  .badge-warning { background: rgba(255,234,0,0.1); border: 1px solid var(--neon-yellow); color: var(--neon-yellow); }
+  .badge-danger { background: rgba(255,49,49,0.1); border: 1px solid var(--neon-red); color: var(--neon-red); }
+
+  /* ── Password strength bar ── */
+  .strength-bar-wrap {
+    background: rgba(0,0,0,0.5);
+    border-radius: 2px;
+    height: 6px;
+    margin: 0.5rem 0;
+    overflow: hidden;
+  }
+
+  .strength-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: all 0.5s ease;
+  }
+
+  /* ── Check items ── */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+    font-size: 0.85rem;
+  }
+
+  .check-icon { font-size: 0.9rem; min-width: 1.2rem; }
+
+  /* ── Email preview ── */
+  .email-box {
+    background: #0a0a0a;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 1rem;
+    font-family: monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #ccc;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .email-header {
+    border-bottom: 1px solid #222;
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.8rem;
+  }
+
+  .email-field-label { color: #666; }
+  .email-field-val { color: var(--neon-red); }
+
+  /* ── Awareness flags ── */
+  .awareness-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.5rem;
+    background: rgba(255,49,49,0.05);
+    border-left: 2px solid var(--neon-red);
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  /* ── Breach cards ── */
+  .breach-card {
+    background: rgba(255,49,49,0.06);
+    border: 1px solid rgba(255,49,49,0.3);
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .breach-card.critical { border-color: rgba(255,49,49,0.6); }
+  .breach-card.high { border-color: rgba(255,140,0,0.5); }
+  .breach-card.medium { border-color: rgba(255,234,0,0.4); }
+
+  /* ── Encryption output ── */
+  .cipher-output {
+    background: rgba(191,95,255,0.05);
+    border: 1px solid rgba(191,95,255,0.3);
+    border-radius: 6px;
+    padding: 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    color: var(--neon-purple);
+    text-shadow: 0 0 8px rgba(191,95,255,0.4);
+    word-break: break-all;
+    letter-spacing: 1px;
+  }
+
+  /* ── Upload zone ── */
+  .upload-zone {
+    border: 2px dashed rgba(0,245,255,0.25);
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--neon-cyan);
+    background: rgba(0,245,255,0.05);
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* ── Loading spinner ── */
+  .loading {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(0,245,255,0.3);
+    border-top-color: var(--neon-cyan);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 0.5rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── QR image preview ── */
+  #qr-preview {
+    max-width: 200px;
+    max-height: 200px;
+    margin: 0.8rem auto;
+    display: none;
+    border: 1px solid var(--border-glow);
+    border-radius: 4px;
+  }
+
+  /* ── Score flash ── */
+  @keyframes score-flash {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); color: #fff; text-shadow: 0 0 20px var(--neon-cyan); }
+    100% { transform: scale(1); }
+  }
+
+  .score-flash { animation: score-flash 0.5s ease; }
+
+  /* ── Grid layout ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ── Risk bar ── */
+  .risk-bar-wrap {
+    background: rgba(0,0,0,0.5);
+    border-radius: 3px;
+    height: 8px;
+    overflow: hidden;
+    margin: 0.5rem 0;
+  }
+
+  .risk-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #050810; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,245,255,0.2); border-radius: 3px; }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    border-top: 1px solid rgba(0,245,255,0.08);
+  }
+
+  .tag-pill {
+    display: inline-block;
+    background: rgba(0,245,255,0.08);
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 3px;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    margin: 0.1rem;
+  }
+
+  .separator {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,245,255,0.2), transparent);
+    margin: 1.5rem 0;
+  }
+
+  textarea.nx-input { resize: vertical; min-height: 80px; }
+</style>
+</head>
+<body>
+<div class="content">
+
+<!-- ── Header ── -->
+<header>
+  <div style="display:flex;align-items:center;gap:1rem">
+    <div class="logo">NEX<span>GUARD</span></div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--text-dim);line-height:1.4">
+      AI-AGENT
+    </div>
+  </div>
+  <div class="status-bar">
+    <div style="display:flex;align-items:center;gap:0.4rem">
+      <div class="status-dot"></div>
+      <span style="color:var(--neon-green)">SYSTEMS ONLINE</span>
+    </div>
+    <div class="score-badge" id="score-display">⬡ SCORE: <span id="score-val">{{ score }}</span></div>
+    <button class="nx-btn nx-btn-danger" onclick="resetScore()" style="padding:0.3rem 0.7rem;font-size:0.7rem">RESET</button>
+  </div>
+</header>
+
+<!-- ── News Ticker ── -->
+<div class="ticker-wrap" style="position:relative">
+  <div class="ticker-label">LIVE THREATS</div>
+  <div class="ticker-content" id="ticker-content">
+    <span>Loading live threat intelligence...</span>
+    <span>Loading live threat intelligence...</span>
+  </div>
+</div>
+
+<!-- ── Nav Tabs ── -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showPanel('phishing', this)">⚡ Phishing Sim</button>
+  <button class="nav-tab" onclick="showPanel('link', this)">🔗 Link Analyzer</button>
+  <button class="nav-tab" onclick="showPanel('password', this)">🔑 Password Audit</button>
+  <button class="nav-tab" onclick="showPanel('qr', this)">📷 QR Scanner</button>
+  <button class="nav-tab" onclick="showPanel('breach', this)">💀 Breach Checker</button>
+  <button class="nav-tab" onclick="showPanel('crypto', this)">🔐 Encryption Lab</button>
+</div>
+
+<!-- ──────────────── PANELS ──────────────── -->
+
+<!-- A. Phishing Simulator -->
+<div class="panel active" id="panel-phishing">
+  <div class="panel-title">⚡ AI Phishing Simulator</div>
+  <div class="panel-desc">Generate realistic phishing emails to learn how social engineering attacks are crafted. Every email includes awareness insights to help you spot the red flags.</div>
+  <div class="two-col">
+    <div>
+      <div style="margin-bottom:1rem">
+        <label class="nx-label">Target Role</label>
+        <input class="nx-input" id="ph-role" placeholder="e.g. IT Manager, HR Director, Employee..." value="IT Manager">
+      </div>
+      <div style="margin-bottom:1rem">
+        <label class="nx-label">Platform / Brand</label>
+        <select class="nx-input" id="ph-platform">
+          <option value="Microsoft">Microsoft / Teams</option>
+          <option value="Google">Google / Gmail</option>
+          <option value="Bank">Banking Institution</option>
+        </select>
+      </div>
+      <button class="nx-btn" onclick="runPhishing()">▶ GENERATE PHISHING EMAIL</button>
+    </div>
+    <div id="ph-result" style="display:none">
+      <label class="nx-label">Generated Phishing Email</label>
+      <div class="email-box" id="ph-email-box"></div>
+    </div>
+  </div>
+  <div id="ph-awareness" style="display:none;margin-top:1.5rem">
+    <div class="separator"></div>
+    <label class="nx-label" style="color:var(--neon-red)">🔴 Awareness Insights — Red Flags Detected</label>
+    <div id="ph-flags"></div>
+    <div style="margin-top:0.5rem;padding:0.5rem;background:rgba(57,255,20,0.05);border:1px solid rgba(57,255,20,0.2);border-radius:4px;font-size:0.82rem;color:#7fff7f">
+      +10 Security Points Earned — You now know how to spot this attack!
+    </div>
+  </div>
+</div>
+
+<!-- B. Link Analyzer -->
+<div class="panel" id="panel-link">
+  <div class="panel-title">🔗 Heuristic Link Analyzer</div>
+  <div class="panel-desc">Paste any suspicious URL to analyze it for phishing indicators, malicious patterns, and threat characteristics before clicking.</div>
+  <div style="display:flex;gap:0.75rem;margin-bottom:1rem">
+    <input class="nx-input" id="link-url" placeholder="https://suspicious-link.com/verify?token=abc123" style="flex:1">
+    <button class="nx-btn" onclick="runLinkAnalysis()">▶ ANALYZE</button>
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem">
+    <span style="font-size:0.75rem;color:var(--text-dim);font-family:'Share Tech Mono',monospace">Test URLs:</span>
+    <button onclick="document.getElementById('link-url').value='http://secure-microsoft-verify.login.xyz/account'" class="tag-pill" style="cursor:pointer">⚠️ Phishing URL</button>
+    <button onclick="document.getElementById('link-url').value='https://github.com/user/repo'" class="tag-pill" style="cursor:pointer">✅ Safe URL</button>
+    <button onclick="document.getElementById('link-url').value='http://bit.ly/3xK92m'" class="tag-pill" style="cursor:pointer">🔴 Shortened</button>
+  </div>
+  <div id="link-result" style="display:none">
+    <div id="link-verdict-box" class="result-box"></div>
+    <div style="margin-top:1rem">
+      <label class="nx-label">Risk Score</label>
+      <div class="risk-bar-wrap">
+        <div class="risk-bar" id="link-risk-bar" style="width:0%"></div>
+      </div>
+      <div id="link-risk-val" style="font-family:'Share Tech Mono',monospace;font-size:0.8rem;color:var(--text-dim)"></div>
+    </div>
+    <div style="margin-top:1rem">
+      <label class="nx-label">Security Checks</label>
+      <div id="link-checks"></div>
+    </div>
+  </div>
+</div>
+
+<!-- C. Password Auditor -->
+<div class="panel" id="panel-password">
+  <div class="panel-title">🔑 Password Strength Auditor</div>
+  <div class="panel-desc">Analyze password entropy in real-time. See how long it would take a modern GPU-powered brute-force attack to crack your password.</div>
+  <div style="margin-bottom:1.5rem">
+    <label class="nx-label">Enter Password to Audit</label>
+    <input class="nx-input" id="pwd-input" type="text" placeholder="Type any password..." oninput="runPasswordCheck()" style="font-family:'Share Tech Mono',monospace;font-size:1.1rem;letter-spacing:2px">
+  </div>
+  <div id="pwd-result" style="display:none">
+    <div class="two-col">
+      <div>
+        <label class="nx-label">Strength Level</label>
+        <div id="pwd-strength-label" style="font-size:1.5rem;font-family:'Exo 2',sans-serif;font-weight:700;margin-bottom:0.5rem"></div>
+        <div class="strength-bar-wrap">
+          <div class="strength-bar" id="pwd-strength-bar"></div>
+        </div>
+        <label class="nx-label" style="margin-top:1rem">Time to Crack (GPU Attack)</label>
+        <div id="pwd-crack-time" style="font-family:'Share Tech Mono',monospace;font-size:1.1rem"></div>
+        <div id="pwd-entropy" style="font-family:'Share Tech Mono',monospace;font-size:0.8rem;color:var(--text-dim);margin-top:0.3rem"></div>
+      </div>
+      <div>
+        <label class="nx-label">Security Requirements</label>
+        <div id="pwd-checks"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D. QR Scanner -->
+<div class="panel" id="panel-qr">
+  <div class="panel-title">📷 QR Code Phishing Scanner</div>
+  <div class="panel-desc">Upload a QR code image to extract and analyze the hidden URL for malicious redirects before visiting it — protection against "Quishing" attacks.</div>
+  <div class="upload-zone" id="qr-drop-zone">
+    <input type="file" id="qr-file" accept="image/*" onchange="handleQrUpload(event)">
+    <div style="font-size:2rem;margin-bottom:0.5rem">📷</div>
+    <div style="color:var(--neon-cyan);font-weight:600;margin-bottom:0.25rem">Drop QR Code Image Here</div>
+    <div style="color:var(--text-dim);font-size:0.82rem">or click to browse — PNG, JPG, WEBP supported</div>
+  </div>
+  <img id="qr-preview" alt="QR Preview">
+  <div id="qr-result" style="display:none;margin-top:1rem">
+    <div id="qr-result-box" class="result-box"></div>
+  </div>
+</div>
+
+<!-- E. Breach Checker -->
+<div class="panel" id="panel-breach">
+  <div class="panel-title">💀 Data Breach Checker</div>
+  <div class="panel-desc">Check if your email appears in simulated historical breach databases. Learn about credential leak dangers and when to rotate your passwords.</div>
+  <div style="display:flex;gap:0.75rem;margin-bottom:1rem">
+    <input class="nx-input" id="breach-email" type="email" placeholder="your.email@example.com" style="flex:1">
+    <button class="nx-btn" onclick="runBreachCheck()">▶ SCAN DARK WEB</button>
+  </div>
+  <div id="breach-result" style="display:none"></div>
+</div>
+
+<!-- F. Encryption Lab -->
+<div class="panel" id="panel-crypto">
+  <div class="panel-title">🔐 Encryption & Privacy Lab</div>
+  <div class="panel-desc">Practice classical encryption algorithms. Understand how substitution, transposition, and shift ciphers work to protect (or obscure) information.</div>
+  <div class="two-col">
+    <div>
+      <div style="margin-bottom:1rem">
+        <label class="nx-label">Input Text</label>
+        <textarea class="nx-input" id="crypto-text" placeholder="Enter text to encrypt or decrypt..."></textarea>
+      </div>
+      <div style="margin-bottom:1rem">
+        <label class="nx-label">Cipher Algorithm</label>
+        <select class="nx-input" id="crypto-cipher" onchange="toggleKeyField()">
+          <option value="caesar">Caesar Cipher (Shift)</option>
+          <option value="substitution">Substitution Cipher (Atbash)</option>
+          <option value="transposition">Transposition Cipher (Columnar)</option>
+        </select>
+      </div>
+      <div id="key-field" style="margin-bottom:1rem">
+        <label class="nx-label">Key (Shift / Columns)</label>
+        <input class="nx-input" id="crypto-key" type="number" value="3" min="1" max="25">
+      </div>
+      <div style="display:flex;gap:0.5rem">
+        <button class="nx-btn" onclick="runCrypto('encrypt')" style="flex:1">🔒 ENCRYPT</button>
+        <button class="nx-btn" onclick="runCrypto('decrypt')" style="flex:1;border-color:var(--neon-purple);color:var(--neon-purple)">🔓 DECRYPT</button>
+      </div>
+    </div>
+    <div id="crypto-result" style="display:none">
+      <label class="nx-label">Output</label>
+      <div class="cipher-output" id="crypto-output" style="min-height:80px;margin-bottom:1rem"></div>
+      <label class="nx-label">How it works</label>
+      <div id="crypto-explanation" class="result-box" style="font-size:0.82rem;line-height:1.6"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Footer ── -->
+<footer>
+  NEXGUARD v2.0 &nbsp;|&nbsp; SCURITY AWARENESS PLATFORM &nbsp;|&nbsp; CREATED BY 03LLAWY 💕 &nbsp;|&nbsp; UoITC 2026
+</footer>
+
+</div><!-- /content -->
+
+<script>
+// ── Tab Navigation ──────────────────────────────────────────────────────────
+function showPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Score update ────────────────────────────────────────────────────────────
+function updateScore(val) {
+  const el = document.getElementById('score-val');
+  el.textContent = val;
+  const badge = document.getElementById('score-display');
+  badge.classList.remove('score-flash');
+  void badge.offsetWidth;
+  badge.classList.add('score-flash');
+}
+
+async function resetScore() {
+  if (!confirm('Reset your security score to 0?')) return;
+  const res = await fetch('/api/reset-score', { method: 'POST' });
+  const data = await res.json();
+  updateScore(data.score);
+}
+
+// ── News Ticker ─────────────────────────────────────────────────────────────
+async function loadTicker() {
+  try {
+    const res = await fetch('/api/news');
+    const data = await res.json();
+    const tc = document.getElementById('ticker-content');
+    const doubled = [...data.headlines, ...data.headlines];
+    tc.innerHTML = doubled.map(h => `<span>${h}</span>`).join('');
+  } catch(e) {}
+}
+
+// ── A. Phishing Simulator ───────────────────────────────────────────────────
+async function runPhishing() {
+  const btn = event.target;
+  btn.innerHTML = '<span class="loading"></span>GENERATING...';
+  btn.disabled = true;
+
+  const role = document.getElementById('ph-role').value || 'Employee';
+  const platform = document.getElementById('ph-platform').value;
+
+  try {
+    const res = await fetch('/api/phishing', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({role, platform})
+    });
+    const d = await res.json();
+
+    // Email box
+    document.getElementById('ph-email-box').innerHTML =
+      `<div class="email-header">
+        <div><span class="email-field-label">FROM: </span><span class="email-field-val">${d.sender}</span></div>
+        <div><span class="email-field-label">SUBJ: </span><span style="color:#ffb">${d.subject}</span></div>
+      </div><div style="color:#bbb;white-space:pre-wrap">${d.body}</div>`;
+    document.getElementById('ph-result').style.display = 'block';
+
+    // Awareness flags
+    const flagsEl = document.getElementById('ph-flags');
+    flagsEl.innerHTML = d.awareness.map((f,i) =>
+      `<div class="awareness-item">
+        <span style="color:var(--neon-red);min-width:1.5rem">${i+1}.</span>
+        <span>${f}</span>
+      </div>`
+    ).join('');
+    document.getElementById('ph-awareness').style.display = 'block';
+    updateScore(d.total_score);
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+  btn.innerHTML = '▶ GENERATE PHISHING EMAIL';
+  btn.disabled = false;
+}
+
+// ── B. Link Analyzer ────────────────────────────────────────────────────────
+async function runLinkAnalysis() {
+  const url = document.getElementById('link-url').value.trim();
+  if (!url) { alert('Please enter a URL'); return; }
+
+  const btn = event.target;
+  btn.innerHTML = '<span class="loading"></span>SCANNING...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/analyze-link', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({url})
+    });
+    const d = await res.json();
+    if (d.error) { alert(d.error); return; }
+
+    const vc = d.verdict_color;
+    const colorMap = {safe: 'var(--neon-green)', warning: 'var(--neon-yellow)', danger: 'var(--neon-red)'};
+    const color = colorMap[vc] || 'white';
+
+    document.getElementById('link-verdict-box').innerHTML =
+      `<div class="verdict-badge badge-${vc}">${d.verdict}</div>
+       <div style="color:${color};margin-bottom:0.5rem">${d.advice}</div>`;
+
+    // Risk bar
+    const riskPct = Math.min(d.risk_score * 2, 100);
+    document.getElementById('link-risk-bar').style.width = riskPct + '%';
+    document.getElementById('link-risk-bar').style.background =
+      vc === 'safe' ? 'var(--neon-green)' : vc === 'warning' ? 'var(--neon-yellow)' : 'var(--neon-red)';
+    document.getElementById('link-risk-val').textContent = `Risk Score: ${d.risk_score}/100`;
+
+    // Checks
+    const checksEl = document.getElementById('link-checks');
+    checksEl.innerHTML = d.checks.map(c => {
+      const icon = c.status === 'safe' ? '✅' : c.status === 'warning' ? '⚠️' : '🔴';
+      const col = c.status === 'safe' ? '#7fff7f' : c.status === 'warning' ? '#ffea00' : '#ff8080';
+      return `<div class="check-item">
+        <span class="check-icon">${icon}</span>
+        <div>
+          <span style="color:${col};font-weight:600">${c.label}</span>
+          <span style="color:var(--text-dim)"> — ${c.detail}</span>
+        </div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('link-result').style.display = 'block';
+    updateScore(d.total_score);
+  } catch(e) { alert('Error: ' + e.message); }
+  btn.innerHTML = '▶ ANALYZE';
+  btn.disabled = false;
+}
+
+// ── C. Password Auditor ─────────────────────────────────────────────────────
+let pwdTimer = null;
+function runPasswordCheck() {
+  clearTimeout(pwdTimer);
+  pwdTimer = setTimeout(_doPasswordCheck, 250);
+}
+
+async function _doPasswordCheck() {
+  const pwd = document.getElementById('pwd-input').value;
+  if (!pwd) { document.getElementById('pwd-result').style.display = 'none'; return; }
+
+  try {
+    const res = await fetch('/api/password', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({password: pwd})
+    });
+    const d = await res.json();
+
+    const levels = ['', 'var(--neon-red)', '#ff6b35', 'var(--neon-yellow)', '#7ddf64', 'var(--neon-green)'];
+    const color = levels[d.strength_level] || 'white';
+    const pct = (d.strength_level / 5) * 100;
+
+    document.getElementById('pwd-strength-label').innerHTML = `<span style="color:${color}">${d.strength}</span>`;
+    const bar = document.getElementById('pwd-strength-bar');
+    bar.style.width = pct + '%';
+    bar.style.background = color;
+    bar.style.boxShadow = `0 0 8px ${color}`;
+
+    const crackColors = ['', 'var(--neon-red)', 'var(--neon-red)', '#ff8c00', 'var(--neon-yellow)', 'var(--neon-green)'];
+    document.getElementById('pwd-crack-time').innerHTML =
+      `<span style="color:${crackColors[d.crack_level]}">${d.crack_time}</span>`;
+    document.getElementById('pwd-entropy').textContent = `Entropy: ~${d.entropy} bits`;
+
+    const checkDefs = [
+      ['length_8', 'At least 8 characters'],
+      ['length_12', 'At least 12 characters'],
+      ['length_16', 'At least 16 characters'],
+      ['uppercase', 'Contains uppercase letters (A-Z)'],
+      ['lowercase', 'Contains lowercase letters (a-z)'],
+      ['numbers', 'Contains numbers (0-9)'],
+      ['symbols', 'Contains symbols (!@#$...)'],
+      ['no_common', 'Not a common password']
+    ];
+    document.getElementById('pwd-checks').innerHTML = checkDefs.map(([key, label]) =>
+      `<div class="check-item">
+        <span class="check-icon">${d.checks[key] ? '✅' : '❌'}</span>
+        <span style="color:${d.checks[key] ? '#7fff7f' : '#ff8080'}">${label}</span>
+      </div>`
+    ).join('');
+
+    document.getElementById('pwd-result').style.display = 'block';
+    updateScore(d.total_score);
+  } catch(e) {}
+}
+
+// ── D. QR Scanner ───────────────────────────────────────────────────────────
+function handleQrUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const b64 = e.target.result;
+    const preview = document.getElementById('qr-preview');
+    preview.src = b64;
+    preview.style.display = 'block';
+    scanQr(b64);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function scanQr(imageData) {
+  const resultBox = document.getElementById('qr-result-box');
+  const resultEl = document.getElementById('qr-result');
+  resultBox.innerHTML = '<span class="loading"></span> Scanning QR code...';
+  resultEl.style.display = 'block';
+
+  try {
+    const res = await fetch('/api/qr-scan', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({image: imageData})
+    });
+    const d = await res.json();
+    if (d.error) { resultBox.innerHTML = `<span style="color:var(--neon-red)">Error: ${d.error}</span>`; return; }
+    if (!d.found) { resultBox.innerHTML = `<span style="color:var(--neon-yellow)">⚠️ ${d.message}</span>`; return; }
+
+    const vc = d.verdict.toLowerCase();
+    const colorMap = {safe: 'var(--neon-green)', warning: 'var(--neon-yellow)', danger: 'var(--neon-red)'};
+    const color = colorMap[vc];
+    const flagsHtml = d.flags.length ? `<div style="margin-top:0.8rem"><span style="color:var(--text-dim);font-size:0.78rem">FLAGS DETECTED:</span>
+      ${d.flags.map(f => `<div style="color:#ff8080;margin-top:0.3rem">⚠️ ${f}</div>`).join('')}</div>` : '';
+
+    resultBox.innerHTML =
+      `<div class="verdict-badge badge-${vc}">${d.verdict}</div>
+       <div style="margin-bottom:0.5rem"><span style="color:var(--text-dim)">Extracted URL:</span><br>
+       <span style="color:${color};word-break:break-all">${d.url}</span></div>
+       <div style="color:var(--text-dim)">Risk Score: <span style="color:${color}">${d.risk_score}/100</span></div>
+       ${flagsHtml}`;
+
+    updateScore(d.total_score);
+  } catch(e) { resultBox.innerHTML = `<span style="color:var(--neon-red)">Scan failed: ${e.message}</span>`; }
+}
+
+// ── E. Breach Checker ───────────────────────────────────────────────────────
+async function runBreachCheck() {
+  const email = document.getElementById('breach-email').value.trim();
+  if (!email) { alert('Please enter an email address'); return; }
+
+  const btn = event.target;
+  btn.innerHTML = '<span class="loading"></span>SCANNING DARK WEB...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/breach', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({email})
+    });
+    const d = await res.json();
+    if (d.error) { alert(d.error); return; }
+
+    const resultEl = document.getElementById('breach-result');
+    let html = '';
+
+    if (d.breached) {
+      html += `<div style="color:var(--neon-red);font-size:1.1rem;font-family:'Share Tech Mono',monospace;margin-bottom:1rem">
+        🔴 ALERT: ${d.breach_count} BREACH${d.breach_count > 1 ? 'ES' : ''} FOUND for ${d.email}
+      </div>`;
+      d.breaches.forEach(b => {
+        const sev = b.severity.toLowerCase();
+        html += `<div class="breach-card ${sev}">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem">
+            <span style="font-size:1rem;font-weight:700;color:#fff">${b.service}</span>
+            <span class="verdict-badge badge-${sev === 'critical' ? 'danger' : sev === 'high' ? 'warning' : 'safe'}" style="font-size:0.7rem">${b.severity}</span>
+          </div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:0.8rem;color:var(--text-dim)">
+            <div>📅 Date: ${b.date} &nbsp;|&nbsp; 📊 ${b.records} records exposed</div>
+            <div style="margin-top:0.4rem">🗂️ Data leaked: ${b.data_exposed.join(', ')}</div>
+          </div>
+        </div>`;
+      });
+    } else {
+      html = `<div style="color:var(--neon-green);font-family:'Share Tech Mono',monospace">
+        ✅ No known breaches found for ${d.email}
+      </div>`;
+    }
+
+    html += `<div style="margin-top:1rem;padding:0.8rem;background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.15);border-radius:6px;font-size:0.85rem;color:#aaa">
+      💡 ${d.recommendation}
+    </div>`;
+
+    resultEl.innerHTML = html;
+    resultEl.style.display = 'block';
+    updateScore(d.total_score);
+  } catch(e) { alert('Error: ' + e.message); }
+  btn.innerHTML = '▶ SCAN DARK WEB';
+  btn.disabled = false;
+}
+
+// ── F. Encryption Lab ───────────────────────────────────────────────────────
+function toggleKeyField() {
+  const cipher = document.getElementById('crypto-cipher').value;
+  document.getElementById('key-field').style.display =
+    cipher === 'substitution' ? 'none' : 'block';
+}
+
+async function runCrypto(mode) {
+  const text = document.getElementById('crypto-text').value.trim();
+  if (!text) { alert('Please enter some text'); return; }
+
+  const cipher = document.getElementById('crypto-cipher').value;
+  const key = document.getElementById('crypto-key').value || '3';
+
+  try {
+    const res = await fetch('/api/encrypt', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({text, cipher, mode, key: parseInt(key)})
+    });
+    const d = await res.json();
+    if (d.error) { alert(d.error); return; }
+
+    document.getElementById('crypto-output').textContent = d.result;
+    document.getElementById('crypto-explanation').textContent = d.explanation;
+    document.getElementById('crypto-result').style.display = 'block';
+    updateScore(d.total_score);
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadTicker();
+  toggleKeyField();
+
+  // Drag and drop for QR zone
+  const zone = document.getElementById('qr-drop-zone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const b64 = ev.target.result;
+        document.getElementById('qr-preview').src = b64;
+        document.getElementById('qr-preview').style.display = 'block';
+        scanQr(b64);
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+});
+</script>
+</body>
+</html>
